@@ -808,7 +808,7 @@
             label: "38. Você pretende atualizar os produtos e informações com frequência?",
             options: ["Diariamente", "Semanalmente", "Mensalmente", "Raramente"]
           },
-          { id: "39", type: "text", label: "39. Qual é o seu orçamento previsto para manter o site funcionando?", placeholder: "Ex.: R\$ 100 a R\$ 300/mês ou a combinar" },
+          { id: "39", type: "text", label: "39. Qual é o seu orçamento previsto para manter o site funcionando?", placeholder: "Ex.: R$ 100 a R$ 300/mês ou a combinar" },
           { id: "40", type: "textarea", label: "40. Existe alguma outra ideia, necessidade ou funcionalidade que não foi mencionada neste questionário?", placeholder: "Fique à vontade para adicionar qualquer observação..." }
         ]
       }
@@ -1245,7 +1245,8 @@
         });
       });
 
-      return lines.join("\n").trim();
+      return lines.join("
+").trim();
     }
 
     function setCopyLockState(unlocked) {
@@ -1273,8 +1274,13 @@
     function updateShareLinks(answers, shareUrl) {
       const nomeNegocio = String(answers["1"] || "").trim();
       const titulo = nomeNegocio ? `Briefing de Site – ${nomeNegocio}` : "Briefing de Site";
-      const textoWhats = `${titulo}\nAcesse o briefing completo aqui:\n${shareUrl}`;
-      const textoEmail = `${titulo}\n\nSegue o link com todas as respostas do briefing:\n${shareUrl}`;
+      const textoWhats = `${titulo}
+Acesse o briefing completo aqui:
+${shareUrl}`;
+      const textoEmail = `${titulo}
+
+Segue o link com todas as respostas do briefing:
+${shareUrl}`;
 
       document.getElementById("whatsappShareLink").href =
         `https://wa.me/?text=${encodeURIComponent(textoWhats)}`;
@@ -1360,4 +1366,76 @@
         showToast(ok ? "Todas as informações foram copiadas!" : "Falha ao copiar informações.");
       });
 
-      document.
+      document.getElementById("copyLinkAndAllBtn").addEventListener("click", async () => {
+        if (!requireLinkCopiedFirst("a cópia do link + todas as informações")) return;
+        const combinedText = buildAllInfoText(currentAnswers, currentShareUrl);
+        const ok = await copyToClipboard(combinedText);
+        showToast(ok ? "Link + todas as informações copiados!" : "Falha ao copiar.");
+      });
+
+      document.getElementById("editFormBtn").addEventListener("click", () => {
+        document.getElementById("resultCard").classList.add("hidden");
+        document.getElementById("briefingForm").classList.remove("hidden");
+        document.getElementById("briefingForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("newBriefingBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("briefingForm").reset();
+        document.querySelectorAll(".other-input").forEach(inp => {
+          inp.disabled = true;
+          inp.value = "";
+        });
+        document.querySelectorAll(".question.invalid").forEach(q => q.classList.remove("invalid"));
+        setCopyLockState(false);
+        currentShareUrl = "";
+        currentAnswers = {};
+        document.getElementById("resultCard").classList.add("hidden");
+        document.getElementById("briefingForm").classList.remove("hidden");
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (!confirm("Deseja realmente limpar todas as respostas do formulário?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("briefingForm").reset();
+        document.querySelectorAll(".other-input").forEach(inp => {
+          inp.disabled = true;
+          inp.value = "";
+        });
+        document.querySelectorAll(".question.invalid").forEach(q => q.classList.remove("invalid"));
+        updateProgress();
+        showToast("Respostas limpas.");
+      });
+    }
+
+    function init() {
+      renderForm();
+      bindEvents();
+
+      const params = new URLSearchParams(window.location.search);
+      const sharedParam = params.get("briefing");
+      if (sharedParam) {
+        const decodedAnswers = decodePayload(sharedParam);
+        if (decodedAnswers) {
+          restoreAnswers(decodedAnswers);
+          openResultView(decodedAnswers, buildShareUrl(sharedParam), true);
+          return;
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          restoreAnswers(JSON.parse(saved));
+        }
+      } catch (e) {}
+
+      updateProgress();
+    }
+
+    init();
+  </script>
+</body>
+</html>
