@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRIEFING – CRIAÇÃO DE SITE</title>
+  <style>
+    /* Design tokens e variáveis visuais */
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-active: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-text: #3730a3;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho fixo com progresso e navegação entre seções */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .header-brand-text {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-pill {
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #6366f1);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .section-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .sec-nav-link {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sec-nav-link:hover {
+      color: var(--primary-text);
+      background-color: var(--primary-soft);
+      border-color: #c7d2fe;
+    }
+
+    .sec-nav-link.is-active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Área principal */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-card {
+      margin-bottom: 24px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .hero-toolbar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .required-star {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .briefing-section {
+      scroll-margin-top: 132px;
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .questions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .question-card.has-error {
+      border-color: #ef4444;
+      background-color: #fff5f5;
+    }
+
+    .question-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .question-helper {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-row:hover {
+      border-color: #a5b4fc;
+      background-color: #fafaff;
+    }
+
+    .option-row input[type="radio"],
+    .option-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      font-size: 14px;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .other-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .other-inline-box {
+      margin-left: 28px;
+      padding-top: 2px;
+    }
+
+    .other-inline-box[hidden] {
+      display: none;
+    }
+
+    .other-input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-sm);
+    }
+
+    .other-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .sub-block {
+      margin-top: 12px;
+      margin-left: 12px;
+      padding: 14px;
+      background-color: var(--surface);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      border-top: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sub-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .contact-item-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .contact-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-error {
+      margin: 8px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
+    .validation-banner {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .validation-banner h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .validation-banner ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 13px;
+    }
+
+    .validation-banner li {
+      margin-bottom: 4px;
+    }
+
+    .validation-banner a {
+      color: var(--error-text);
+      font-weight: 700;
+    }
+
+    .submit-card {
+      margin-top: 24px;
+    }
+
+    .closing-note {
+      border-left: 4px solid var(--primary);
+      padding: 4px 0 4px 16px;
+      margin-bottom: 20px;
+    }
+
+    .closing-thanks {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .closing-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .submit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .submit-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled,
+    .btn.is-locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      background-color: var(--primary-active);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .btn-ghost-danger {
+      background-color: transparent;
+      color: #b91c1c;
+      border-color: transparent;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-ghost-danger:hover {
+      background-color: var(--error-bg);
+    }
+
+    .btn-danger-outline {
+      background-color: var(--surface);
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--error-bg);
+    }
+
+    .btn-whatsapp {
+      background-color: #059669;
+      color: #ffffff;
+    }
+
+    .btn-whatsapp:hover {
+      background-color: #047857;
+    }
+
+    .btn-email {
+      background-color: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-email:hover {
+      background-color: var(--surface-alt);
+    }
+
+    /* Tela de Resumo e Link Compartilhável */
+    .summary-view {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .status-card {
+      border-width: 2px;
+      border-color: var(--warn-border);
+    }
+
+    .status-card.is-completed {
+      border-color: var(--success-border);
+    }
+
+    .status-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      margin-bottom: 8px;
+    }
+
+    .status-badge.is-completed {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .copied-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .status-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .share-link-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .share-link-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .share-link-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .share-link-meta {
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    .share-link-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .share-link-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .share-url-input {
+      flex: 1;
+      width: 100%;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .copy-lock-notice {
+      margin: 10px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warn-text);
+    }
+
+    .post-copy-panel {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      transition: opacity 0.2s ease;
+    }
+
+    .post-copy-panel.is-locked {
+      opacity: 0.52;
+    }
+
+    .post-copy-title {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .post-copy-sub {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .action-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .summary-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-sec-title {
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .summary-qa-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .summary-qa-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-q-text {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-a-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .summary-a-empty {
+      margin: 0;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-subtle);
+    }
+
+    /* Banner de feedback discreto (sem alert/confirm) */
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 50;
+      max-width: 360px;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .toast-box[hidden] {
+      display: none;
+    }
+
+    .site-footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border-light);
+      padding: 18px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho fixo com título, barra de progresso e navegação entre as 8 seções -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-title-wrap">
+          <span class="brand-badge" aria-hidden="true">B</span>
+          <span class="header-brand-text">BRIEFING – CRIAÇÃO DE SITE</span>
+        </div>
+        <div class="progress-stats">
+          <span id="progress-counter">0 / 40 respondidas</span>
+          <span id="progress-percent" class="progress-pill">0%</span>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+        <div class="progress-fill" id="progress-bar-fill"></div>
+      </div>
+
+      <nav class="section-nav" id="section-nav" aria-label="Navegação entre seções"></nav>
+    </div>
+  </header>
+
+  <!-- Notificação discreta na tela -->
+  <div class="toast-box" id="toast-box" role="status" aria-live="polite" hidden></div>
+
+  <main class="main-container">
+    <!-- Formulário interativo -->
+    <div id="form-view">
+      <section class="card hero-card" aria-labelledby="main-briefing-title">
+        <span class="hero-kicker">Formulário Público • 8 Seções • 40 Perguntas</span>
+        <h1 class="hero-title" id="main-briefing-title">BRIEFING – CRIAÇÃO DE SITE</h1>
+        <p class="hero-lead">
+          Este questionário tem como objetivo entender suas necessidades, preferências e expectativas para a criação do seu site.
+        </p>
+        <p class="hero-sub">
+          Não existem respostas certas ou erradas. Quanto mais detalhes você fornecer, melhor conseguiremos desenvolver um site que represente seu negócio.
+        </p>
+
+        <div class="hero-toolbar">
+          <span><span class="required-star">*</span> Campos essenciais validados ao gerar o link.</span>
+          <button type="button" class="btn-ghost-danger" id="btn-clear-form">Limpar respostas</button>
+        </div>
+      </section>
+
+      <form id="briefing-form" novalidate>
+        <div id="sections-container"></div>
+
+        <div class="validation-banner" id="validation-banner" role="alert" hidden>
+          <h3>Revise os campos pendentes antes de gerar o link:</h3>
+          <ul id="validation-list"></ul>
+        </div>
+
+        <div class="card submit-card">
+          <div class="closing-note">
+            <p class="closing-thanks">Obrigado por responder!</p>
+            <p class="closing-desc">
+              Com essas informações, será possível definir a estrutura, o visual e as funcionalidades necessárias para desenvolver um site que atenda às necessidades do negócio.
+            </p>
+          </div>
+
+          <div class="submit-actions">
+            <p class="submit-hint">
+              Ao clicar em "Finalizar e gerar link", você deverá copiar o link gerado para liberar o status de concluído/enviado.
+            </p>
+            <button type="submit" class="btn btn-primary" id="btn-generate-link">
+              Finalizar e gerar link
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tela de Resumo e Link Compartilhável -->
+    <section class="summary-view" id="summary-view" aria-live="polite" hidden>
+      <div class="card status-card" id="status-card">
+        <div class="status-header">
+          <div>
+            <div class="status-badge" id="status-badge">
+              Aguardando cópia obrigatória do link
+            </div>
+            <h2 class="status-title" id="status-title">Copie o link do briefing para concluir</h2>
+          </div>
+
+          <span class="copied-indicator" id="copied-indicator" hidden>
+            Link copiado com sucesso
+          </span>
+        </div>
+
+        <p class="status-desc" id="status-desc">
+          Para liberar o status de <strong>Concluído / Enviado</strong> e os atalhos de compartilhamento, clique obrigatoriamente em <strong>Copiar link do briefing</strong> abaixo.
+        </p>
+
+        <div class="share-link-box">
+          <div class="share-link-top">
+            <label class="share-link-label" for="share-url-input">Link gerado com as respostas (?briefing=...)</label>
+            <span class="share-link-meta" id="share-url-length"></span>
+          </div>
+          <div class="share-link-row">
+            <input
+              type="text"
+              class="share-url-input"
+              id="share-url-input"
+              readonly
+              aria-label="Link compartilhável do briefing"
+            />
+            <button type="button" class="btn btn-primary" id="btn-copy-briefing-link">
+              Copiar link do briefing
+            </button>
+          </div>
+          <p class="copy-lock-notice" id="copy-lock-notice" role="alert">
+            Ação obrigatória: clique em "Copiar link do briefing" para desbloquear WhatsApp, e-mail, baixar .txt e copiar resumo.
+          </p>
+        </div>
+
+        <div class="post-copy-panel is-locked" id="post-copy-panel" aria-disabled="true">
+          <p class="post-copy-title">Enviar link e exportar resumo (liberado após copiar o link)</p>
+          <p class="post-copy-sub">
+            Compartilhe o link gerado diretamente ou salve/copie o resumo completo das respostas.
+          </p>
+
+          <div class="action-buttons-row">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp is-locked"
+              id="btn-share-whatsapp"
+              tabindex="-1"
+              aria-disabled="true"
+            >
+              Enviar por WhatsApp
+            </a>
+
+            <a
+              href="#"
+              class="btn btn-email is-locked"
+              id="btn-share-email"
+              tabindex="-1"
+              aria-disabled="true"
+            >
+              Enviar por E-mail
+            </a>
+
+            <button
+              type="button"
+              class="btn btn-secondary is-locked"
+              id="btn-copy-summary-text"
+              disabled
+            >
+              Copiar resumo
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary is-locked"
+              id="btn-download-txt"
+              disabled
+            >
+              Baixar .txt
+            </button>
+          </div>
+        </div>
+
+        <div class="action-buttons-row">
+          <button type="button" class="btn btn-secondary is-locked" id="btn-back-to-edit" disabled>
+            Editar respostas
+          </button>
+          <button type="button" class="btn btn-danger-outline is-locked" id="btn-new-form" disabled>
+            Preencher novamente
+          </button>
+        </div>
+
+        <div class="closing-note" style="margin-top: 20px; margin-bottom: 0;">
+          <p class="closing-thanks">Obrigado por responder!</p>
+          <p class="closing-desc">
+            Com essas informações, será possível definir a estrutura, o visual e as funcionalidades necessárias para desenvolver um site que atenda às necessidades do negócio.
+          </p>
+        </div>
+      </div>
+
+      <div id="summary-sections-container" class="summary-sections"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    BRIEFING – CRIAÇÃO DE SITE • Formulário aberto ao público
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Estrutura completa das 8 seções e 40 perguntas do briefing */
+      var BRIEFING_SECTIONS = [
+        {
+          id: 1,
+          title: "1. SOBRE O NEGÓCIO",
+          shortTitle: "1. Negócio",
+          description: "Informações sobre o negócio, história, ofertas, diferenciais, clientes e região de atendimento.",
+          questions: [
+            {
+              id: 1,
+              label: "1. Qual é o nome da empresa ou negócio?",
+              type: "text",
+              placeholder: "Resposta:",
+              required: true
+            },
+            {
+              id: 2,
+              label: "2. Como surgiu o negócio? Conte um pouco da sua história.",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 4
+            },
+            {
+              id: 3,
+              label: "3. Quais produtos ou serviços você comercializa?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              required: true,
+              rows: 4
+            },
+            {
+              id: 4,
+              label: "4. Qual é o principal diferencial do seu negócio em relação aos concorrentes?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 3
+            },
+            {
+              id: 5,
+              label: "5. Quem são seus principais clientes?",
+              type: "checkbox",
+              options: [
+                { value: "Pessoas físicas", label: "Pessoas físicas" },
+                { value: "Empresas", label: "Empresas" },
+                { value: "Revendedores", label: "Revendedores" },
+                { value: "Público geral", label: "Público geral" },
+                { value: "Outro", label: "Outro:", hasOther: true, otherPlaceholder: "Especifique outro tipo de cliente..." }
+              ]
+            },
+            {
+              id: 6,
+              label: "6. Qual região você atende?",
+              type: "radio",
+              options: [
+                { value: "Apenas minha cidade", label: "Apenas minha cidade" },
+                { value: "Minha cidade e região", label: "Minha cidade e região" },
+                { value: "Todo o Brasil", label: "Todo o Brasil" },
+                { value: "Internacionalmente", label: "Internacionalmente" }
+              ]
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "2. IDENTIDADE VISUAL E APARÊNCIA",
+          shortTitle: "2. Visual",
+          description: "Identidade visual, cores, estilo desejado, referências de sites e fotos.",
+          questions: [
+            {
+              id: 7,
+              label: "7. Você já possui uma identidade visual definida?",
+              type: "radio",
+              options: [
+                { value: "Sim, tenho logotipo, cores e identidade visual.", label: "Sim, tenho logotipo, cores e identidade visual." },
+                { value: "Tenho apenas um logotipo.", label: "Tenho apenas um logotipo." },
+                { value: "Tenho algumas referências, mas nada definido.", label: "Tenho algumas referências, mas nada definido." },
+                { value: "Não tenho nada e gostaria de criar.", label: "Não tenho nada e gostaria de criar." }
+              ]
+            },
+            {
+              id: 8,
+              label: "8. Quais cores gostaria que fossem utilizadas no site?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 2
+            },
+            {
+              id: 9,
+              label: "9. Existe alguma cor que NÃO gostaria de utilizar?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 2
+            },
+            {
+              id: 10,
+              label: "10. Qual estilo visual você imagina para o site?",
+              type: "checkbox",
+              options: [
+                { value: "Moderno e minimalista", label: "Moderno e minimalista" },
+                { value: "Elegante e sofisticado", label: "Elegante e sofisticado" },
+                { value: "Profissional e corporativo", label: "Profissional e corporativo" },
+                { value: "Comercial e chamativo", label: "Comercial e chamativo" },
+                { value: "Simples e objetivo", label: "Simples e objetivo" },
+                { value: "Tecnológico", label: "Tecnológico" },
+                { value: "Outro", label: "Outro:", hasOther: true, otherPlaceholder: "Descreva outro estilo visual..." }
+              ]
+            },
+            {
+              id: 11,
+              label: "11. Existem sites que você considera bonitos ou gostaria de utilizar como referência?",
+              helperText: "Cole os links:",
+              type: "textarea",
+              placeholder: "Cole os links:",
+              rows: 3
+            },
+            {
+              id: 12,
+              label: "12. Você gostaria de utilizar fotos próprias dos produtos ou imagens ilustrativas?",
+              type: "radio",
+              options: [
+                { value: "Fotos próprias", label: "Fotos próprias" },
+                { value: "Imagens ilustrativas", label: "Imagens ilustrativas" },
+                { value: "Ambas", label: "Ambas" }
+              ]
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "3. PRODUTOS E CATÁLOGO",
+          shortTitle: "3. Catálogo",
+          description: "Quantidade inicial, organização, informações de produto, variações e promoções.",
+          questions: [
+            {
+              id: 13,
+              label: "13. Quantos produtos aproximadamente serão cadastrados inicialmente?",
+              type: "radio",
+              options: [
+                { value: "Até 10", label: "Até 10" },
+                { value: "De 10 a 30", label: "De 10 a 30" },
+                { value: "De 30 a 100", label: "De 30 a 100" },
+                { value: "Mais de 100", label: "Mais de 100" }
+              ]
+            },
+            {
+              id: 14,
+              label: "14. Como gostaria de organizar os produtos?",
+              type: "checkbox",
+              options: [
+                { value: "Por categorias", label: "Por categorias" },
+                { value: "Por marcas", label: "Por marcas" },
+                { value: "Por finalidade ou utilização", label: "Por finalidade ou utilização" },
+                { value: "Por outros critérios", label: "Por outros critérios:", hasOther: true, otherPlaceholder: "Informe outros critérios de organização..." }
+              ]
+            },
+            {
+              id: 15,
+              label: "15. Quais informações devem aparecer em cada produto?",
+              type: "checkbox",
+              options: [
+                { value: "Nome", label: "Nome" },
+                { value: "Fotos", label: "Fotos" },
+                { value: "Descrição", label: "Descrição" },
+                { value: "Preço", label: "Preço" },
+                { value: "Preço promocional", label: "Preço promocional" },
+                { value: "Código ou referência", label: "Código ou referência" },
+                { value: "Marca", label: "Marca" },
+                { value: "Especificações técnicas", label: "Especificações técnicas" },
+                { value: "Disponibilidade em estoque", label: "Disponibilidade em estoque" }
+              ]
+            },
+            {
+              id: 16,
+              label: "16. Os produtos possuem variações?",
+              type: "checkbox",
+              options: [
+                { value: "Tamanhos", label: "Tamanhos" },
+                { value: "Cores", label: "Cores" },
+                { value: "Modelos", label: "Modelos" },
+                { value: "Voltagens", label: "Voltagens" },
+                { value: "Outros", label: "Outros:", hasOther: true, otherPlaceholder: "Especifique outras variações..." },
+                { value: "Não possuem variações", label: "Não possuem variações" }
+              ]
+            },
+            {
+              id: 17,
+              label: "17. Você gostaria de ter uma área de promoções e produtos em destaque?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" }
+              ]
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: "4. FUNCIONALIDADES E VENDAS",
+          shortTitle: "4. Vendas",
+          description: "Fluxo de compras ou orçamento, formas de pagamento, entregas, frete e recursos extras.",
+          questions: [
+            {
+              id: 18,
+              label: "18. Como gostaria que os clientes realizassem as compras?",
+              type: "radio",
+              options: [
+                { value: "Apenas consultar produtos e solicitar orçamento pelo WhatsApp.", label: "Apenas consultar produtos e solicitar orçamento pelo WhatsApp." },
+                { value: "Adicionar produtos ao carrinho e finalizar pelo WhatsApp.", label: "Adicionar produtos ao carrinho e finalizar pelo WhatsApp." },
+                { value: "Comprar diretamente pelo site, com pagamento online.", label: "Comprar diretamente pelo site, com pagamento online." },
+                { value: "Solicitar orçamento por formulário.", label: "Solicitar orçamento por formulário." },
+                { value: "Ainda não sei.", label: "Ainda não sei." }
+              ]
+            },
+            {
+              id: 19,
+              label: "19. Quais formas de pagamento gostaria de disponibilizar?",
+              type: "checkbox",
+              options: [
+                { value: "Pix", label: "Pix" },
+                { value: "Cartão de crédito", label: "Cartão de crédito" },
+                { value: "Cartão de débito", label: "Cartão de débito" },
+                { value: "Boleto bancário", label: "Boleto bancário" },
+                { value: "Dinheiro na entrega", label: "Dinheiro na entrega" },
+                { value: "Outro", label: "Outro:", hasOther: true, otherPlaceholder: "Informe outra forma de pagamento..." }
+              ]
+            },
+            {
+              id: 20,
+              label: "20. Como pretende realizar as entregas?",
+              type: "checkbox",
+              options: [
+                { value: "Retirada no local", label: "Retirada no local" },
+                { value: "Entrega própria", label: "Entrega própria" },
+                { value: "Correios", label: "Correios" },
+                { value: "Transportadora", label: "Transportadora" },
+                { value: "Combinação das opções anteriores", label: "Combinação das opções anteriores" }
+              ]
+            },
+            {
+              id: 21,
+              label: "21. Gostaria de disponibilizar cálculo de frete automático?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" },
+                { value: "Não sei", label: "Não sei" }
+              ]
+            },
+            {
+              id: 22,
+              label: "22. Quais funcionalidades adicionais gostaria de ter?",
+              type: "checkbox",
+              options: [
+                { value: "Pesquisa de produtos", label: "Pesquisa de produtos" },
+                { value: "Filtros por categoria, preço ou marca", label: "Filtros por categoria, preço ou marca" },
+                { value: "Lista de favoritos", label: "Lista de favoritos" },
+                { value: "Avaliações dos clientes", label: "Avaliações dos clientes" },
+                { value: "Cupons de desconto", label: "Cupons de desconto" },
+                { value: "Produtos relacionados", label: "Produtos relacionados" },
+                { value: "Chat ou atendimento pelo WhatsApp", label: "Chat ou atendimento pelo WhatsApp" },
+                { value: "Rastreamento de pedidos", label: "Rastreamento de pedidos" },
+                { value: "Outra", label: "Outra:", hasOther: true, otherPlaceholder: "Informe outra funcionalidade..." }
+              ]
+            }
+          ]
+        },
+        {
+          id: 5,
+          title: "5. USUÁRIOS E SISTEMA DE LOGIN",
+          shortTitle: "5. Usuários",
+          description: "Cadastro de clientes, dados solicitados, área exclusiva e painel administrativo.",
+          questions: [
+            {
+              id: 23,
+              label: "23. Os clientes precisarão criar uma conta para comprar?",
+              type: "radio",
+              options: [
+                { value: "Sim, cadastro obrigatório.", label: "Sim, cadastro obrigatório." },
+                { value: "Sim, mas cadastro opcional.", label: "Sim, mas cadastro opcional." },
+                { value: "Não, compras sem cadastro.", label: "Não, compras sem cadastro." }
+              ]
+            },
+            {
+              id: 24,
+              label: "24. Quais informações gostaria de solicitar no cadastro?",
+              type: "checkbox",
+              options: [
+                { value: "Nome completo", label: "Nome completo" },
+                { value: "CPF/CNPJ", label: "CPF/CNPJ" },
+                { value: "E-mail", label: "E-mail" },
+                { value: "Telefone/WhatsApp", label: "Telefone/WhatsApp" },
+                { value: "Endereço", label: "Endereço" },
+                { value: "Data de nascimento", label: "Data de nascimento" },
+                { value: "Outra", label: "Outra:", hasOther: true, otherPlaceholder: "Informe outra informação de cadastro..." }
+              ]
+            },
+            {
+              id: 25,
+              label: "25. Gostaria de oferecer uma área exclusiva para clientes?",
+              type: "checkbox",
+              options: [
+                { value: "Consultar pedidos anteriores", label: "Consultar pedidos anteriores" },
+                { value: "Acompanhar pedidos", label: "Acompanhar pedidos" },
+                { value: "Gerenciar endereços", label: "Gerenciar endereços" },
+                { value: "Editar dados cadastrais", label: "Editar dados cadastrais" },
+                { value: "Repetir compras anteriores", label: "Repetir compras anteriores" },
+                { value: "Não preciso dessa área.", label: "Não preciso dessa área." }
+              ]
+            },
+            {
+              id: 26,
+              label: "26. Você gostaria de ter um painel administrativo para gerenciar o site?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" },
+                { value: "Não sei como funciona, gostaria de entender melhor.", label: "Não sei como funciona, gostaria de entender melhor." }
+              ],
+              subBlock: {
+                title: "Se sim, quais atividades gostaria de realizar?",
+                options: [
+                  { value: "Cadastrar produtos", label: "Cadastrar produtos" },
+                  { value: "Editar produtos", label: "Editar produtos" },
+                  { value: "Excluir produtos", label: "Excluir produtos" },
+                  { value: "Alterar preços", label: "Alterar preços" },
+                  { value: "Gerenciar estoque", label: "Gerenciar estoque" },
+                  { value: "Consultar vendas e pedidos", label: "Consultar vendas e pedidos" },
+                  { value: "Gerenciar clientes", label: "Gerenciar clientes" },
+                  { value: "Criar promoções e cupons", label: "Criar promoções e cupons" },
+                  { value: "Visualizar relatórios de vendas", label: "Visualizar relatórios de vendas" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          id: 6,
+          title: "6. PÁGINAS E CONTEÚDOS",
+          shortTitle: "6. Páginas",
+          description: "Páginas desejadas, fotos da empresa/equipe, depoimentos e dados de contato.",
+          questions: [
+            {
+              id: 27,
+              label: "27. Quais páginas gostaria de ter no site?",
+              type: "checkbox",
+              options: [
+                { value: "Página inicial", label: "Página inicial" },
+                { value: "Catálogo de produtos", label: "Catálogo de produtos" },
+                { value: "Página individual dos produtos", label: "Página individual dos produtos" },
+                { value: "Sobre nós", label: "Sobre nós" },
+                { value: "Nossa história", label: "Nossa história" },
+                { value: "Contato", label: "Contato" },
+                { value: "Perguntas frequentes", label: "Perguntas frequentes" },
+                { value: "Política de privacidade", label: "Política de privacidade" },
+                { value: "Política de troca e devolução", label: "Política de troca e devolução" },
+                { value: "Termos de uso", label: "Termos de uso" },
+                { value: "Carrinho de compras", label: "Carrinho de compras" },
+                { value: "Minha conta", label: "Minha conta" },
+                { value: "Outra", label: "Outra:", hasOther: true, otherPlaceholder: "Informe outra página..." }
+              ]
+            },
+            {
+              id: 28,
+              label: "28. Gostaria de apresentar fotos da empresa, equipe ou estabelecimento?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" }
+              ]
+            },
+            {
+              id: 29,
+              label: "29. Gostaria de incluir depoimentos de clientes?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" }
+              ]
+            },
+            {
+              id: 30,
+              label: "30. Quais informações de contato devem aparecer no site?",
+              type: "contact-group",
+              fields: [
+                { key: "Telefone", label: "Telefone:", placeholder: "Telefone:", inputType: "text" },
+                { key: "WhatsApp", label: "WhatsApp:", placeholder: "WhatsApp:", inputType: "text" },
+                { key: "E-mail", label: "E-mail:", placeholder: "E-mail:", inputType: "text" },
+                { key: "Endereço", label: "Endereço:", placeholder: "Endereço:", inputType: "text" },
+                { key: "Instagram", label: "Instagram:", placeholder: "Instagram:", inputType: "text" },
+                { key: "Facebook", label: "Facebook:", placeholder: "Facebook:", inputType: "text" },
+                { key: "Outros", label: "Outros:", placeholder: "Outros:", inputType: "text", fullWidth: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: 7,
+          title: "7. DIVULGAÇÃO E PRESENÇA DIGITAL",
+          shortTitle: "7. Divulgação",
+          description: "Redes sociais existentes, visibilidade no Google e blog/área de notícias.",
+          questions: [
+            {
+              id: 31,
+              label: "31. Você já possui redes sociais para o negócio?",
+              type: "checkbox",
+              options: [
+                { value: "Instagram", label: "Instagram" },
+                { value: "Facebook", label: "Facebook" },
+                { value: "TikTok", label: "TikTok" },
+                { value: "YouTube", label: "YouTube" },
+                { value: "Outra", label: "Outra:", hasOther: true, otherPlaceholder: "Informe outra rede social..." },
+                { value: "Não possuo.", label: "Não possuo." }
+              ]
+            },
+            {
+              id: 32,
+              label: "32. Gostaria que o site aparecesse nas pesquisas do Google?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" },
+                { value: "Não sei como funciona, mas gostaria.", label: "Não sei como funciona, mas gostaria." }
+              ]
+            },
+            {
+              id: 33,
+              label: "33. Gostaria de ter um blog ou área de notícias para divulgar novidades, dicas e informações sobre os produtos?",
+              type: "radio",
+              options: [
+                { value: "Sim", label: "Sim" },
+                { value: "Não", label: "Não" }
+              ]
+            }
+          ]
+        },
+        {
+          id: 8,
+          title: "8. EXPECTATIVAS E PLANEJAMENTO",
+          shortTitle: "8. Planejamento",
+          description: "Referências de concorrentes, requisitos indispensáveis, prazos, atualizações e orçamento.",
+          questions: [
+            {
+              id: 34,
+              label: "34. Existe algum site concorrente que você considera uma boa referência?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 3
+            },
+            {
+              id: 35,
+              label: "35. O que você considera indispensável no seu site?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              required: true,
+              rows: 3
+            },
+            {
+              id: 36,
+              label: "36. Existe algo que você NÃO gostaria que tivesse no site?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 3
+            },
+            {
+              id: 37,
+              label: "37. Quando gostaria que o site estivesse funcionando?",
+              type: "text",
+              placeholder: "Resposta:",
+              required: true
+            },
+            {
+              id: 38,
+              label: "38. Você pretende atualizar os produtos e informações com frequência?",
+              type: "radio",
+              options: [
+                { value: "Diariamente", label: "Diariamente" },
+                { value: "Semanalmente", label: "Semanalmente" },
+                { value: "Mensalmente", label: "Mensalmente" },
+                { value: "Raramente", label: "Raramente" }
+              ]
+            },
+            {
+              id: 39,
+              label: "39. Qual é o seu orçamento previsto para manter o site funcionando?",
+              type: "text",
+              placeholder: "Resposta:"
+            },
+            {
+              id: 40,
+              label: "40. Existe alguma outra ideia, necessidade ou funcionalidade que não foi mencionada neste questionário?",
+              type: "textarea",
+              placeholder: "Resposta:",
+              rows: 4
+            }
+          ]
+        }
+      ];
+
+      var STORAGE_KEY = "briefing_criacao_site_pure_v1";
+
+      var currentShareUrl = "";
+      var isLinkCopiedAndUnlocked = false;
+      var isViewingFromUrlParam = false;
+      var loadedUrlAnswers = null;
+      var toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        var box = document.getElementById("toast-box");
+        if (!box) return;
+        box.textContent = message;
+        box.hidden = false;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(function () {
+          box.hidden = true;
+        }, 3200);
+      }
+
+      function renderForm() {
+        var navEl = document.getElementById("section-nav");
+        var containerEl = document.getElementById("sections-container");
+        if (!navEl || !containerEl) return;
+
+        var navHtml = "";
+        var sectionsHtml = "";
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var sec = BRIEFING_SECTIONS[s];
+          navHtml +=
+            '<a href="#sec-' +
+            sec.id +
+            '" class="sec-nav-link' +
+            (s === 0 ? " is-active" : "") +
+            '" data-nav-sec="' +
+            sec.id +
+            '">' +
+            escapeHtml(sec.shortTitle) +
+            "</a>";
+
+          var qHtml = "";
+          for (var qIdx = 0; qIdx < sec.questions.length; qIdx++) {
+            qHtml += renderQuestionCard(sec.questions[qIdx]);
+          }
+
+          sectionsHtml +=
+            '<section class="card briefing-section" id="sec-' +
+            sec.id +
+            '" aria-labelledby="sec-title-' +
+            sec.id +
+            '">' +
+            '<div class="section-header">' +
+            '<h2 class="section-title" id="sec-title-' +
+            sec.id +
+            '">' +
+            escapeHtml(sec.title) +
+            "</h2>" +
+            '<p class="section-desc">' +
+            escapeHtml(sec.description) +
+            "</p>" +
+            "</div>" +
+            '<div class="questions-stack">' +
+            qHtml +
+            "</div>" +
+            "</section>";
+        }
+
+        navEl.innerHTML = navHtml;
+        containerEl.innerHTML = sectionsHtml;
+      }
+
+      function renderQuestionCard(q) {
+        var starHtml = q.required ? ' <span class="required-star" title="Campo essencial">*</span>' : "";
+        var helperHtml = q.helperText ? '<p class="question-helper">' + escapeHtml(q.helperText) + "</p>" : "";
+        var bodyHtml = "";
+
+        if (q.type === "text") {
+          bodyHtml =
+            '<input type="text" id="q-' +
+            q.id +
+            '" name="q_' +
+            q.id +
+            '" class="text-input briefing-field" data-question-id="' +
+            q.id +
+            '" placeholder="' +
+            escapeHtml(q.placeholder || "Resposta:") +
+            '" />';
+        } else if (q.type === "textarea") {
+          bodyHtml =
+            '<textarea id="q-' +
+            q.id +
+            '" name="q_' +
+            q.id +
+            '" rows="' +
+            (q.rows || 3) +
+            '" class="textarea-input briefing-field" data-question-id="' +
+            q.id +
+            '" placeholder="' +
+            escapeHtml(q.placeholder || "Resposta:") +
+            '"></textarea>';
+        } else if (q.type === "radio") {
+          bodyHtml += '<div class="options-list">';
+          for (var i = 0; i < q.options.length; i++) {
+            var opt = q.options[i];
+            var radioId = "q-" + q.id + "-opt-" + i;
+            bodyHtml +=
+              '<label class="option-row" for="' +
+              radioId +
+              '">' +
+              '<input type="radio" id="' +
+              radioId +
+              '" name="q_' +
+              q.id +
+              '" value="' +
+              escapeHtml(opt.value) +
+              '" class="briefing-field" data-question-id="' +
+              q.id +
+              '" />' +
+              '<span class="option-text">' +
+              escapeHtml(opt.label) +
+              "</span>" +
+              "</label>";
+          }
+          bodyHtml += "</div>";
+
+          if (q.subBlock) {
+            bodyHtml += '<div class="sub-block" id="sub-q-' + q.id + '">';
+            bodyHtml += '<p class="sub-block-title">' + escapeHtml(q.subBlock.title) + "</p>";
+            bodyHtml += '<div class="options-list">';
+            for (var j = 0; j < q.subBlock.options.length; j++) {
+              var subOpt = q.subBlock.options[j];
+              var subId = "q-" + q.id + "-sub-" + j;
+              bodyHtml +=
+                '<label class="option-row" for="' +
+                subId +
+                '">' +
+                '<input type="checkbox" id="' +
+                subId +
+                '" name="q_' +
+                q.id +
+                '_sub" value="' +
+                escapeHtml(subOpt.value) +
+                '" class="briefing-field" data-question-id="' +
+                q.id +
+                '" />' +
+                '<span class="option-text">' +
+                escapeHtml(subOpt.label) +
+                "</span>" +
+                "</label>";
+            }
+            bodyHtml += "</div></div>";
+          }
+        } else if (q.type === "checkbox") {
+          bodyHtml += '<div class="options-list">';
+          for (var k = 0; k < q.options.length; k++) {
+            var cbOpt = q.options[k];
+            var cbId = "q-" + q.id + "-cb-" + k;
+
+            if (cbOpt.hasOther) {
+              var otherWrapId = "other-wrap-" + q.id + "-" + k;
+              var otherInputId = "other-input-" + q.id + "-" + k;
+              bodyHtml +=
+                '<div class="other-wrap">' +
+                '<label class="option-row" for="' +
+                cbId +
+                '">' +
+                '<input type="checkbox" id="' +
+                cbId +
+                '" name="q_' +
+                q.id +
+                '" value="' +
+                escapeHtml(cbOpt.value) +
+                '" class="briefing-field" data-question-id="' +
+                q.id +
+                '" data-other-target="' +
+                otherInputId +
+                '" data-other-wrap="' +
+                otherWrapId +
+                '" />' +
+                '<span class="option-text">' +
+                escapeHtml(cbOpt.label) +
+                "</span>" +
+                "</label>" +
+                '<div class="other-inline-box" id="' +
+                otherWrapId +
+                '" hidden>' +
+                '<input type="text" id="' +
+                otherInputId +
+                '" class="other-input briefing-field" data-question-id="' +
+                q.id +
+                '" data-other-for="' +
+                cbId +
+                '" placeholder="' +
+                escapeHtml(cbOpt.otherPlaceholder || "Especifique...") +
+                '" disabled />' +
+                "</div>" +
+                "</div>";
+            } else {
+              bodyHtml +=
+                '<label class="option-row" for="' +
+                cbId +
+                '">' +
+                '<input type="checkbox" id="' +
+                cbId +
+                '" name="q_' +
+                q.id +
+                '" value="' +
+                escapeHtml(cbOpt.value) +
+                '" class="briefing-field" data-question-id="' +
+                q.id +
+                '" />' +
+                '<span class="option-text">' +
+                escapeHtml(cbOpt.label) +
+                "</span>" +
+                "</label>";
+            }
+          }
+          bodyHtml += "</div>";
+        } else if (q.type === "contact-group") {
+          bodyHtml += '<div class="contact-grid">';
+          for (var f = 0; f < q.fields.length; f++) {
+            var fld = q.fields[f];
+            var fldId = "q-" + q.id + "-contact-" + f;
+            var fullClass = fld.fullWidth ? " contact-item-full" : "";
+            bodyHtml +=
+              '<div class="' +
+              fullClass +
+              '">' +
+              '<label class="contact-field-label" for="' +
+              fldId +
+              '">' +
+              escapeHtml(fld.label) +
+              "</label>" +
+              '<input type="text" id="' +
+              fldId +
+              '" class="text-input briefing-field" data-question-id="' +
+              q.id +
+              '" data-contact-key="' +
+              escapeHtml(fld.key) +
+              '" placeholder="' +
+              escapeHtml(fld.placeholder || fld.label) +
+              '" />' +
+              "</div>";
+          }
+          bodyHtml += "</div>";
+        }
+
+        return (
+          '<div class="question-card" id="card-q-' +
+          q.id +
+          '">' +
+          '<label class="question-label" for="q-' +
+          q.id +
+          '">' +
+          escapeHtml(q.label) +
+          starHtml +
+          "</label>" +
+          helperHtml +
+          bodyHtml +
+          '<p class="field-error" id="error-q-' +
+          q.id +
+          '" role="alert" hidden></p>' +
+          "</div>"
+        );
+      }
+
+      function syncOtherInput(checkboxEl, shouldFocus) {
+        if (!checkboxEl) return;
+        var targetId = checkboxEl.getAttribute("data-other-target");
+        var wrapId = checkboxEl.getAttribute("data-other-wrap");
+        if (!targetId || !wrapId) return;
+
+        var otherInput = document.getElementById(targetId);
+        var otherWrap = document.getElementById(wrapId);
+        if (!otherInput || !otherWrap) return;
+
+        if (checkboxEl.checked) {
+          otherWrap.hidden = false;
+          otherInput.disabled = false;
+          if (shouldFocus) {
+            setTimeout(function () {
+              otherInput.focus();
+            }, 10);
+          }
+        } else {
+          otherWrap.hidden = true;
+          otherInput.disabled = true;
+          otherInput.value = "";
+        }
+      }
+
+      function isQuestionAnswered(q) {
+        if (q.type === "text" || q.type === "textarea") {
+          var el = document.getElementById("q-" + q.id);
+          return Boolean(el && el.value.trim().length > 0);
+        }
+        if (q.type === "radio") {
+          return Boolean(document.querySelector('input[name="q_' + q.id + '"]:checked'));
+        }
+        if (q.type === "checkbox") {
+          return document.querySelectorAll('input[name="q_' + q.id + '"]:checked').length > 0;
+        }
+        if (q.type === "contact-group") {
+          var inputs = document.querySelectorAll('[data-question-id="' + q.id + '"][data-contact-key]');
+          for (var i = 0; i < inputs.length; i++) {
+            if (inputs[i].value.trim().length > 0) return true;
+          }
+          return false;
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var answered = 0;
+        var total = 40;
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var qs = BRIEFING_SECTIONS[s].questions;
+          for (var i = 0; i < qs.length; i++) {
+            if (isQuestionAnswered(qs[i])) {
+              answered++;
+            }
+          }
+        }
+
+        var pct = Math.round((answered / total) * 100);
+        var counterEl = document.getElementById("progress-counter");
+        var percentEl = document.getElementById("progress-percent");
+        var fillEl = document.getElementById("progress-bar-fill");
+        var trackEl = document.getElementById("progress-bar-track");
+
+        if (counterEl) counterEl.textContent = answered + " / " + total + " respondidas";
+        if (percentEl) percentEl.textContent = pct + "%";
+        if (fillEl) fillEl.style.width = pct + "%";
+        if (trackEl) trackEl.setAttribute("aria-valuenow", String(pct));
+      }
+
+      function getQuestionAnswer(q) {
+        if (q.type === "text" || q.type === "textarea") {
+          var el = document.getElementById("q-" + q.id);
+          return el ? el.value.trim() : "";
+        }
+
+        if (q.type === "radio") {
+          var checkedRadio = document.querySelector('input[name="q_' + q.id + '"]:checked');
+          if (!checkedRadio) return "";
+          var result = checkedRadio.value;
+          if (q.subBlock) {
+            var subBoxes = document.querySelectorAll('input[name="q_' + q.id + '_sub"]:checked');
+            var subVals = [];
+            for (var i = 0; i < subBoxes.length; i++) {
+              subVals.push(subBoxes[i].value);
+            }
+            if (subVals.length > 0) {
+              result += "\n  • " + q.subBlock.title + " " + subVals.join(", ");
+            }
+          }
+          return result;
+        }
+
+        if (q.type === "checkbox") {
+          var checkedBoxes = document.querySelectorAll('input[name="q_' + q.id + '"]:checked');
+          if (checkedBoxes.length === 0) return "";
+          var parts = [];
+          for (var j = 0; j < checkedBoxes.length; j++) {
+            var cb = checkedBoxes[j];
+            var otherTargetId = cb.getAttribute("data-other-target");
+            if (otherTargetId) {
+              var otherInp = document.getElementById(otherTargetId);
+              var otherTxt = otherInp ? otherInp.value.trim() : "";
+              parts.push(otherTxt ? cb.value + ": " + otherTxt : cb.value);
+            } else {
+              parts.push(cb.value);
+            }
+          }
+          return parts.join(", ");
+        }
+
+        if (q.type === "contact-group") {
+          var contactInputs = document.querySelectorAll('[data-question-id="' + q.id + '"][data-contact-key]');
+          var lines = [];
+          for (var k = 0; k < contactInputs.length; k++) {
+            var inp = contactInputs[k];
+            var key = inp.getAttribute("data-contact-key");
+            var val = inp.value.trim();
+            if (val) {
+              lines.push(key + " " + val);
+            }
+          }
+          return lines.join("\n");
+        }
+
+        return "";
+      }
+
+      function collectAnswersMap() {
+        if (isViewingFromUrlParam && loadedUrlAnswers) {
+          return loadedUrlAnswers;
+        }
+        var map = {};
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var qs = BRIEFING_SECTIONS[s].questions;
+          for (var i = 0; i < qs.length; i++) {
+            map[String(qs[i].id)] = getQuestionAnswer(qs[i]);
+          }
+        }
+        return map;
+      }
+
+      function validateForm() {
+        var errors = [];
+        var errEls = document.querySelectorAll('[id^="error-q-"]');
+        for (var e = 0; e < errEls.length; e++) {
+          errEls[e].textContent = "";
+          errEls[e].hidden = true;
+        }
+        var cards = document.querySelectorAll(".question-card");
+        for (var c = 0; c < cards.length; c++) {
+          cards[c].classList.remove("has-error");
+        }
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var qs = BRIEFING_SECTIONS[s].questions;
+          for (var i = 0; i < qs.length; i++) {
+            var q = qs[i];
+            var errBox = document.getElementById("error-q-" + q.id);
+            var cardBox = document.getElementById("card-q-" + q.id);
+
+            if (q.required && !isQuestionAnswered(q)) {
+              var reqMsg = "Preencha este campo essencial para continuar.";
+              errors.push({ qId: q.id, label: q.label, msg: reqMsg });
+              if (errBox) {
+                errBox.textContent = reqMsg;
+                errBox.hidden = false;
+              }
+              if (cardBox) {
+                cardBox.classList.add("has-error");
+              }
+              continue;
+            }
+
+            if (q.type === "checkbox") {
+              var otherChecked = document.querySelectorAll('input[name="q_' + q.id + '"][data-other-target]:checked');
+              for (var j = 0; j < otherChecked.length; j++) {
+                var targetId = otherChecked[j].getAttribute("data-other-target");
+                var otherInput = document.getElementById(targetId);
+                if (otherInput && otherInput.value.trim() === "") {
+                  var otherMsg = 'Você marcou "Outro". Preencha o campo de especificação.';
+                  errors.push({ qId: q.id, label: q.label, msg: otherMsg });
+                  if (errBox) {
+                    errBox.textContent = otherMsg;
+                    errBox.hidden = false;
+                  }
+                  if (cardBox) {
+                    cardBox.classList.add("has-error");
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        var banner = document.getElementById("validation-banner");
+        var list = document.getElementById("validation-list");
+        if (errors.length > 0) {
+          if (list) {
+            var liHtml = "";
+            for (var k = 0; k < errors.length; k++) {
+              liHtml +=
+                '<li><a href="#card-q-' +
+                errors[k].qId +
+                '">' +
+                escapeHtml(errors[k].label) +
+                "</a>: " +
+                escapeHtml(errors[k].msg) +
+                "</li>";
+            }
+            list.innerHTML = liHtml;
+          }
+          if (banner) {
+            banner.hidden = false;
+            banner.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return false;
+        }
+
+        if (banner) {
+          banner.hidden = true;
+        }
+        return true;
+      }
+
+      /**
+       * Codifica payload JSON em Base64URL UTF-8 seguro.
+       */
+      function encodePayloadToParam(payloadObj) {
+        var jsonStr = JSON.stringify(payloadObj);
+        var encoder = new TextEncoder();
+        var bytes = encoder.encode(jsonStr);
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      /**
+       * Decodifica o parâmetro ?briefing=... da URL em Base64URL UTF-8 seguro.
+       */
+      function decodePayloadFromParam(encodedStr) {
+        if (!encodedStr) return null;
+        var base64 = encodedStr.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4 !== 0) {
+          base64 += "=";
+        }
+        var binary = atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var decoder = new TextDecoder();
+        var jsonStr = decoder.decode(bytes);
+        var parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== "object" || !parsed.answers) {
+          return null;
+        }
+        return parsed;
+      }
+
+      /**
+       * Extrai uma URL http/https limpa se estiver embutida em string (ex.: blob:https://...).
+       */
+      function extractHttpUrlCandidate(rawStr) {
+        if (!rawStr) return "";
+        var match = String(rawStr).match(/https?:\/\/[^\s"'<>]+/i);
+        if (!match) return "";
+        try {
+          var parsed = new URL(match[0]);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.origin + parsed.pathname;
+          }
+        } catch (err) {
+          return "";
+        }
+        return "";
+      }
+
+      /**
+       * Constrói URL limpa baseada na localização real quando for http/https
+       * (evitando prefixo blob: quando possível, sem hash ou query antiga) e anexa ?briefing=...
+       */
+      function buildCleanShareUrl(encodedParam) {
+        var loc = window.location;
+        var protocol = (loc.protocol || "").toLowerCase();
+        var baseUrl = "";
+
+        if (protocol === "http:" || protocol === "https:") {
+          baseUrl = loc.origin + loc.pathname;
+        } else {
+          // Tenta extrair URL http/https limpa de loc.href ou document.referrer quando em blob: ou file:
+          baseUrl =
+            extractHttpUrlCandidate(loc.href) ||
+            extractHttpUrlCandidate(document.referrer) ||
+            (loc.origin && loc.origin !== "null" && /^https?:\/\//i.test(loc.origin)
+              ? loc.origin + (loc.pathname || "/")
+              : "");
+        }
+
+        if (!baseUrl) {
+          // Fallback limpo sem prefixo blob: caso não exista base http/https disponível
+          var safePath = (loc.pathname || "/index.html").replace(/^blob:/i, "");
+          if (!/^https?:\/\//i.test(safePath)) {
+            safePath = safePath.charAt(0) === "/" ? safePath : "/" + safePath;
+          }
+          return safePath + "?briefing=" + encodeURIComponent(encodedParam);
+        }
+
+        var cleanObj = new URL(baseUrl);
+        cleanObj.hash = "";
+        cleanObj.search = "";
+        cleanObj.searchParams.set("briefing", encodedParam);
+        return cleanObj.toString();
+      }
+
+      function buildShareUrl() {
+        var payload = {
+          v: 1,
+          createdAt: new Date().toISOString(),
+          answers: collectAnswersMap()
+        };
+        var encoded = encodePayloadToParam(payload);
+        return buildCleanShareUrl(encoded);
+      }
+
+      function updateShareLinks(shareUrl) {
+        var answers = collectAnswersMap();
+        var companyName = (answers["1"] || "").trim();
+        var subject = companyName
+          ? "BRIEFING – CRIAÇÃO DE SITE (" + companyName + ")"
+          : "BRIEFING – CRIAÇÃO DE SITE";
+        var bodyMsg =
+          "Olá! Segue o link do BRIEFING – CRIAÇÃO DE SITE preenchido:\n\n" + shareUrl;
+
+        var waBtn = document.getElementById("btn-share-whatsapp");
+        var mailBtn = document.getElementById("btn-share-email");
+
+        if (waBtn) {
+          waBtn.href = "https://wa.me/?text=" + encodeURIComponent(bodyMsg);
+        }
+        if (mailBtn) {
+          mailBtn.href =
+            "mailto:?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(bodyMsg);
+        }
+      }
+
+      function setUnlockedState(unlocked) {
+        isLinkCopiedAndUnlocked = Boolean(unlocked);
+
+        var statusCard = document.getElementById("status-card");
+        var statusBadge = document.getElementById("status-badge");
+        var statusTitle = document.getElementById("status-title");
+        var statusDesc = document.getElementById("status-desc");
+        var copiedIndicator = document.getElementById("copied-indicator");
+        var lockNotice = document.getElementById("copy-lock-notice");
+        var postCopyPanel = document.getElementById("post-copy-panel");
+
+        var lockedControls = [
+          document.getElementById("btn-share-whatsapp"),
+          document.getElementById("btn-share-email"),
+          document.getElementById("btn-copy-summary-text"),
+          document.getElementById("btn-download-txt"),
+          document.getElementById("btn-back-to-edit"),
+          document.getElementById("btn-new-form")
+        ];
+
+        if (isLinkCopiedAndUnlocked) {
+          if (statusCard) statusCard.classList.add("is-completed");
+          if (statusBadge) {
+            statusBadge.textContent = "Concluído / Enviado (Link copiado)";
+            statusBadge.classList.add("is-completed");
+          }
+          if (statusTitle) {
+            statusTitle.textContent = isViewingFromUrlParam
+              ? "Resumo carregado via link compartilhado"
+              : "Concluído / Enviado — Link copiado!";
+          }
+          if (statusDesc) {
+            statusDesc.innerHTML = isViewingFromUrlParam
+              ? "Você está visualizando as respostas carregadas automaticamente a partir do parâmetro <strong>?briefing=</strong> na URL."
+              : "O link com suas respostas foi copiado para a área de transferência. Agora você pode enviá-lo ou exportar o resumo.";
+          }
+          if (copiedIndicator) copiedIndicator.hidden = false;
+          if (lockNotice) lockNotice.hidden = true;
+          if (postCopyPanel) {
+            postCopyPanel.classList.remove("is-locked");
+            postCopyPanel.setAttribute("aria-disabled", "false");
+          }
+
+          for (var i = 0; i < lockedControls.length; i++) {
+            var ctrl = lockedControls[i];
+            if (!ctrl) continue;
+            ctrl.classList.remove("is-locked");
+            ctrl.setAttribute("aria-disabled", "false");
+            if (ctrl.tagName === "BUTTON") {
+              ctrl.disabled = false;
+            } else if (ctrl.tagName === "A") {
+              ctrl.removeAttribute("tabindex");
+            }
+          }
+        } else {
+          if (statusCard) statusCard.classList.remove("is-completed");
+          if (statusBadge) {
+            statusBadge.textContent = "Aguardando cópia obrigatória do link";
+            statusBadge.classList.remove("is-completed");
+          }
+          if (statusTitle) {
+            statusTitle.textContent = "Copie o link do briefing para concluir";
+          }
+          if (statusDesc) {
+            statusDesc.innerHTML =
+              "Para liberar o status de <strong>Concluído / Enviado</strong> e os atalhos de compartilhamento, clique obrigatoriamente em <strong>Copiar link do briefing</strong> abaixo.";
+          }
+          if (copiedIndicator) copiedIndicator.hidden = true;
+          if (lockNotice) lockNotice.hidden = false;
+          if (postCopyPanel) {
+            postCopyPanel.classList.add("is-locked");
+            postCopyPanel.setAttribute("aria-disabled", "true");
+          }
+
+          for (var j = 0; j < lockedControls.length; j++) {
+            var item = lockedControls[j];
+            if (!item) continue;
+            item.classList.add("is-locked");
+            item.setAttribute("aria-disabled", "true");
+            if (item.tagName === "BUTTON") {
+              item.disabled = true;
+            } else if (item.tagName === "A") {
+              item.setAttribute("tabindex", "-1");
+            }
+          }
+        }
+      }
+
+      function renderSummarySections() {
+        var container = document.getElementById("summary-sections-container");
+        if (!container) return;
+        var answers = collectAnswersMap();
+        var html = "";
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var sec = BRIEFING_SECTIONS[s];
+          var itemsHtml = "";
+          for (var i = 0; i < sec.questions.length; i++) {
+            var q = sec.questions[i];
+            var ans = answers[String(q.id)] || "";
+            itemsHtml +=
+              '<div class="summary-qa-item">' +
+              '<p class="summary-q-text">' +
+              escapeHtml(q.label) +
+              "</p>" +
+              (ans
+                ? '<p class="summary-a-text">' + escapeHtml(ans) + "</p>"
+                : '<p class="summary-a-empty">Não informado</p>') +
+              "</div>";
+          }
+
+          html +=
+            '<div class="card">' +
+            '<h3 class="summary-sec-title">' +
+            escapeHtml(sec.title) +
+            "</h3>" +
+            itemsHtml +
+            "</div>";
+        }
+
+        container.innerHTML = html;
+      }
+
+      function openSummaryScreen(fromUrlParam, answersFromUrl) {
+        isViewingFromUrlParam = Boolean(fromUrlParam && answersFromUrl);
+        loadedUrlAnswers = answersFromUrl || null;
+
+        if (fromUrlParam) {
+          var params = new URLSearchParams(window.location.search);
+          var existingParam = params.get("briefing") || "";
+          currentShareUrl = existingParam ? buildCleanShareUrl(existingParam) : buildShareUrl();
+        } else {
+          currentShareUrl = buildShareUrl();
+        }
+
+        var urlInput = document.getElementById("share-url-input");
+        var urlLenEl = document.getElementById("share-url-length");
+        if (urlInput) urlInput.value = currentShareUrl;
+        if (urlLenEl) urlLenEl.textContent = currentShareUrl.length + " caracteres";
+
+        updateShareLinks(currentShareUrl);
+        renderSummarySections();
+
+        var formView = document.getElementById("form-view");
+        var summaryView = document.getElementById("summary-view");
+        if (formView) formView.hidden = true;
+        if (summaryView) summaryView.hidden = false;
+
+        setUnlockedState(isViewingFromUrlParam);
+        window.scrollTo(0, 0);
+      }
+
+      function copyTextWithFallback(text, onSuccess, onFail) {
+        var copied = false;
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (err) {
+          copied = false;
+        }
+
+        if (copied) {
+          if (onSuccess) onSuccess();
+          return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              if (onSuccess) onSuccess();
+            },
+            function () {
+              if (onFail) onFail();
+            }
+          );
+        } else if (onFail) {
+          onFail();
+        }
+      }
+
+      function buildPlainTextSummary() {
+        var answers = collectAnswersMap();
+        var lines = [
+          "BRIEFING – CRIAÇÃO DE SITE",
+          "Gerado em: " + new Date().toLocaleString("pt-BR"),
+          currentShareUrl ? "Link: " + currentShareUrl : "",
+          ""
+        ];
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var sec = BRIEFING_SECTIONS[s];
+          lines.push("--- " + sec.title + " ---");
+          for (var i = 0; i < sec.questions.length; i++) {
+            var q = sec.questions[i];
+            var ans = answers[String(q.id)] || "(Não informado)";
+            lines.push(q.label);
+            lines.push("Resposta: " + ans);
+            lines.push("");
+          }
+        }
+
+        lines.push("Obrigado por responder!");
+        lines.push(
+          "Com essas informações, será possível definir a estrutura, o visual e as funcionalidades necessárias para desenvolver um site que atenda às necessidades do negócio."
+        );
+        return lines.join("\n");
+      }
+
+      function downloadSummaryTxt() {
+        var content = buildPlainTextSummary();
+        var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "briefing-criacao-site.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Resumo .txt baixado.");
+      }
+
+      function saveDraft() {
+        try {
+          var state = { values: {}, checked: {} };
+          var fields = document.querySelectorAll(".briefing-field");
+          for (var i = 0; i < fields.length; i++) {
+            var f = fields[i];
+            if (!f.id) continue;
+            if (f.type === "checkbox" || f.type === "radio") {
+              state.checked[f.id] = f.checked;
+            } else {
+              state.values[f.id] = f.value;
+            }
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignora indisponibilidade de storage
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var state = JSON.parse(raw);
+
+          if (state.values) {
+            Object.keys(state.values).forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) el.value = state.values[id];
+            });
+          }
+          if (state.checked) {
+            Object.keys(state.checked).forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) el.checked = Boolean(state.checked[id]);
+            });
+          }
+
+          var otherCbs = document.querySelectorAll('input[type="checkbox"][data-other-target]');
+          for (var i = 0; i < otherCbs.length; i++) {
+            syncOtherInput(otherCbs[i], false);
+          }
+        } catch (err) {
+          // Ignora erro de leitura
+        }
+      }
+
+      function populateFormFromAnswers(answers) {
+        if (!answers || typeof answers !== "object") return;
+
+        // Limpa seleções anteriores antes de preencher
+        var allInputs = document.querySelectorAll(".briefing-field");
+        for (var i = 0; i < allInputs.length; i++) {
+          var el = allInputs[i];
+          if (el.type === "checkbox" || el.type === "radio") {
+            el.checked = false;
+          } else {
+            el.value = "";
+          }
+        }
+
+        for (var s = 0; s < BRIEFING_SECTIONS.length; s++) {
+          var qs = BRIEFING_SECTIONS[s].questions;
+          for (var qIdx = 0; qIdx < qs.length; qIdx++) {
+            var q = qs[qIdx];
+            var rawVal = answers[String(q.id)];
+            if (!rawVal || typeof rawVal !== "string") continue;
+
+            if (q.type === "text" || q.type === "textarea") {
+              var fieldEl = document.getElementById("q-" + q.id);
+              if (fieldEl) fieldEl.value = rawVal;
+            } else if (q.type === "contact-group") {
+              var lines = rawVal.split("\n");
+              var contactInputs = document.querySelectorAll('[data-question-id="' + q.id + '"][data-contact-key]');
+              for (var l = 0; l < lines.length; l++) {
+                var line = lines[l];
+                for (var c = 0; c < contactInputs.length; c++) {
+                  var cInp = contactInputs[c];
+                  var cKey = cInp.getAttribute("data-contact-key");
+                  var prefix = cKey + " ";
+                  if (line.indexOf(prefix) === 0) {
+                    cInp.value = line.slice(prefix.length);
+                  }
+                }
+              }
+            } else if (q.type === "radio") {
+              var parts = rawVal.split("\n  • ");
+              var mainRadioVal = parts[0];
+              var radios = document.querySelectorAll('input[type="radio"][name="q_' + q.id + '"]');
+              for (var r = 0; r < radios.length; r++) {
+                if (radios[r].value === mainRadioVal) {
+                  radios[r].checked = true;
+                  break;
+                }
+              }
+              if (parts.length > 1 && q.subBlock) {
+                var subPrefix = q.subBlock.title + " ";
+                var subBody = parts[1];
+                var idx = subBody.indexOf(subPrefix);
+                if (idx !== -1) {
+                  var subSelected = subBody.slice(idx + subPrefix.length).split(", ");
+                  var subCbs = document.querySelectorAll('input[type="checkbox"][name="q_' + q.id + '_sub"]');
+                  for (var sc = 0; sc < subCbs.length; sc++) {
+                    if (subSelected.indexOf(subCbs[sc].value) !== -1) {
+                      subCbs[sc].checked = true;
+                    }
+                  }
+                }
+              }
+            } else if (q.type === "checkbox") {
+              var cbs = document.querySelectorAll('input[type="checkbox"][name="q_' + q.id + '"]');
+              for (var cbIdx = 0; cbIdx < cbs.length; cbIdx++) {
+                var cbEl = cbs[cbIdx];
+                var otherTargetId = cbEl.getAttribute("data-other-target");
+                if (otherTargetId) {
+                  // Verifica se há "Outro: texto" ou "Outro"
+                  var otherPrefix = cbEl.value + ": ";
+                  var tokens = rawVal.split(", ");
+                  for (var t = 0; t < tokens.length; t++) {
+                    if (tokens[t] === cbEl.value || tokens[t].indexOf(otherPrefix) === 0) {
+                      cbEl.checked = true;
+                      syncOtherInput(cbEl, false);
+                      var otherField = document.getElementById(otherTargetId);
+                      if (otherField && tokens[t].indexOf(otherPrefix) === 0) {
+                        otherField.value = tokens[t].slice(otherPrefix.length);
+                      }
+                      break;
+                    }
+                  }
+                } else {
+                  var directTokens = rawVal.split(", ");
+                  if (directTokens.indexOf(cbEl.value) !== -1) {
+                    cbEl.checked = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        var otherAll = document.querySelectorAll('input[type="checkbox"][data-other-target]');
+        for (var o = 0; o < otherAll.length; o++) {
+          syncOtherInput(otherAll[o], false);
+        }
+        updateProgress();
+        saveDraft();
+      }
+
+      function clearFormData() {
+        var form = document.getElementById("briefing-form");
+        if (form) form.reset();
+
+        var otherCbs = document.querySelectorAll('input[type="checkbox"][data-other-target]');
+        for (var i = 0; i < otherCbs.length; i++) {
+          syncOtherInput(otherCbs[i], false);
+        }
+
+        var errEls = document.querySelectorAll('[id^="error-q-"]');
+        for (var e = 0; e < errEls.length; e++) {
+          errEls[e].textContent = "";
+          errEls[e].hidden = true;
+        }
+        var cards = document.querySelectorAll(".question-card");
+        for (var c = 0; c < cards.length; c++) {
+          cards[c].classList.remove("has-error");
+        }
+        var banner = document.getElementById("validation-banner");
+        if (banner) banner.hidden = true;
+
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignora erro
+        }
+        updateProgress();
+      }
+
+      function clearUrlParam() {
+        try {
+          var protocol = (window.location.protocol || "").toLowerCase();
+          if (protocol === "http:" || protocol === "https:") {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has("briefing")) {
+              url.searchParams.delete("briefing");
+              window.history.replaceState({}, "", url.toString());
+            }
+          }
+        } catch (err) {
+          // Ignora erro em contextos restritos
+        }
+      }
+
+      function checkIncomingBriefingUrl() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var paramVal = params.get("briefing");
+          if (!paramVal) return false;
+          var decoded = decodePayloadFromParam(paramVal);
+          if (!decoded || !decoded.answers) {
+            showToast("Parâmetro ?briefing= inválido na URL.");
+            return false;
+          }
+          populateFormFromAnswers(decoded.answers);
+          openSummaryScreen(true, decoded.answers);
+          showToast("Resumo carregado automaticamente pela URL.");
+          return true;
+        } catch (err) {
+          showToast("Não foi possível decodificar o link recebido.");
+          return false;
+        }
+      }
+
+      function setupScrollSpy() {
+        if (!("IntersectionObserver" in window)) return;
+        var secs = document.querySelectorAll(".briefing-section");
+        var navLinks = document.querySelectorAll(".sec-nav-link");
+
+        var observer = new IntersectionObserver(
+          function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+              if (entries[i].isIntersecting) {
+                var secNum = entries[i].target.id.replace("sec-", "");
+                for (var n = 0; n < navLinks.length; n++) {
+                  var linkSec = navLinks[n].getAttribute("data-nav-sec");
+                  navLinks[n].classList.toggle("is-active", linkSec === secNum);
+                }
+              }
+            }
+          },
+          { rootMargin: "-135px 0px -65% 0px", threshold: 0 }
+        );
+
+        for (var s = 0; s < secs.length; s++) {
+          observer.observe(secs[s]);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        renderForm();
+        restoreDraft();
+        updateProgress();
+        setupScrollSpy();
+
+        var form = document.getElementById("briefing-form");
+        var formView = document.getElementById("form-view");
+        var summaryView = document.getElementById("summary-view");
+
+        form.addEventListener("input", function (event) {
+          var target = event.target;
+          if (target && target.classList.contains("briefing-field")) {
+            var qId = target.getAttribute("data-question-id");
+            if (qId) {
+              var errEl = document.getElementById("error-q-" + qId);
+              var cardEl = document.getElementById("card-q-" + qId);
+              if (errEl) errEl.hidden = true;
+              if (cardEl) cardEl.classList.remove("has-error");
+            }
+            updateProgress();
+            saveDraft();
+          }
+        });
+
+        form.addEventListener("change", function (event) {
+          var target = event.target;
+          if (!target) return;
+
+          if (target.matches('input[type="checkbox"][data-other-target]')) {
+            syncOtherInput(target, true);
+          }
+
+          if (target.classList.contains("briefing-field")) {
+            var qId = target.getAttribute("data-question-id");
+            if (qId) {
+              var errEl = document.getElementById("error-q-" + qId);
+              var cardEl = document.getElementById("card-q-" + qId);
+              if (errEl) errEl.hidden = true;
+              if (cardEl) cardEl.classList.remove("has-error");
+            }
+            updateProgress();
+            saveDraft();
+          }
+        });
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (!validateForm()) {
+            showToast("Há campos obrigatórios ou especificações pendentes.");
+            return;
+          }
+          openSummaryScreen(false, null);
+          showToast('Link gerado! Clique em "Copiar link do briefing" para concluir.');
+        });
+
+        document.getElementById("btn-copy-briefing-link").addEventListener("click", function () {
+          var inputEl = document.getElementById("share-url-input");
+          var linkText = currentShareUrl || (inputEl ? inputEl.value : "");
+          if (!linkText) return;
+
+          copyTextWithFallback(
+            linkText,
+            function () {
+              setUnlockedState(true);
+              showToast('Link copiado! Status "Concluído / Enviado" liberado.');
+            },
+            function () {
+              showToast("Selecione o link no campo e copie manualmente.");
+            }
+          );
+        });
+
+        document.getElementById("btn-copy-summary-text").addEventListener("click", function () {
+          if (!isLinkCopiedAndUnlocked) {
+            showToast("Copie o link do briefing primeiro.");
+            return;
+          }
+          copyTextWithFallback(
+            buildPlainTextSummary(),
+            function () {
+              showToast("Resumo copiado para a área de transferência.");
+            },
+            function () {
+              showToast("Não foi possível copiar o resumo.");
+            }
+          );
+        });
+
+        document.getElementById("btn-download-txt").addEventListener("click", function () {
+          if (!isLinkCopiedAndUnlocked) {
+            showToast("Copie o link do briefing primeiro.");
+            return;
+          }
+          downloadSummaryTxt();
+        });
+
+        document.getElementById("btn-back-to-edit").addEventListener("click", function () {
+          if (!isLinkCopiedAndUnlocked) {
+            showToast("Copie o link do briefing primeiro.");
+            return;
+          }
+          if (isViewingFromUrlParam && loadedUrlAnswers) {
+            populateFormFromAnswers(loadedUrlAnswers);
+          }
+          isViewingFromUrlParam = false;
+          loadedUrlAnswers = null;
+          clearUrlParam();
+          summaryView.hidden = true;
+          formView.hidden = false;
+          window.scrollTo(0, 0);
+        });
+
+        document.getElementById("btn-new-form").addEventListener("click", function () {
+          if (!isLinkCopiedAndUnlocked) {
+            showToast("Copie o link do briefing primeiro.");
+            return;
+          }
+          isViewingFromUrlParam = false;
+          loadedUrlAnswers = null;
+          clearUrlParam();
+          clearFormData();
+          summaryView.hidden = true;
+          formView.hidden = false;
+          window.scrollTo(0, 0);
+          showToast("Formulário pronto para novo preenchimento.");
+        });
+
+        document.getElementById("btn-clear-form").addEventListener("click", function () {
+          clearFormData();
+          showToast("Respostas limpas.");
+        });
+
+        checkIncomingBriefingUrl();
+      });
+    })();
+  </script>
+</body>
+</html>
